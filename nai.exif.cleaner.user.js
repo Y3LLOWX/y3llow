@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name       NovelAI EXIF 제거기 및 업스케일러
+// @name       NovelAI EXIF 제거기 및 업스케일러 (파일명 설정 통합 버전)
 // @namespace    http://tampermonkey.net/
-// @version      17.2
+// @version      17.3
 // @description  NovelAI 이미지 EXIF 제거, 2배 업스케일링, 단일 이미지 편집, 자동 생성 다운로드 및 파일 이름 커스텀 설정(랜덤/순번/접두사 위치변경/무작위/직접입력) 통합
 // @author       You
 // @match        https://novelai.net/image*
@@ -64,6 +64,17 @@
     let autoGenInterval = parseFloat(localStorage.getItem(STORAGE_KEY_AUTO_INTERVAL)) || 2;
 
     let formatBtnElements = {};
+
+    // 다운로드 버튼을 항상 툴바 최하단에 유지하는 헬퍼
+    function pinDownloadButtonToBottom(toolbarEl = null, dlBtnEl = null) {
+        const toolbar = toolbarEl || document.getElementById('nai-dl-toolbar');
+        const dlBtn = dlBtnEl || document.getElementById('nai-manual-dl-btn');
+        if (!toolbar || !dlBtn) return;
+        dlBtn.style.order = '9999';
+        if (toolbar.lastElementChild !== dlBtn) {
+            toolbar.appendChild(dlBtn);
+        }
+    }
 
     function openDB() {
         return new Promise((resolve, reject) => {
@@ -326,6 +337,7 @@
                 currentState = !currentState;
                 updateToggleState(currentState);
                 onChange(currentState);
+                pinDownloadButtonToBottom();
             };
 
             row.appendChild(info);
@@ -826,11 +838,6 @@
         autoGenSection.appendChild(intervalInput);
         autoGenSection.appendChild(autoHr);
 
-        const manualDlBtn = document.createElement('button');
-        manualDlBtn.innerText = '⬇ 다운로드';
-        manualDlBtn.style.cssText = `background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); padding: 7px 4px; border-radius: 8px; font-weight: 800; font-size: 11px; cursor: pointer; width: 100%;`;
-        manualDlBtn.onclick = () => downloadCleanImage(selectedFormat, manualDlBtn);
-
         const upscaleBtn = document.createElement('button');
         upscaleBtn.id = 'nai-upscale-btn';
         upscaleBtn.innerText = '⬆ 업스케일';
@@ -843,16 +850,23 @@
         editBtn.style.cssText = `background: linear-gradient(135deg, #f97316, #c2410c); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); padding: 7px 4px; border-radius: 8px; font-weight: 800; font-size: 11px; cursor: pointer; width: 100%; display: ${editEnabled ? 'block' : 'none'};`;
         editBtn.onclick = () => { if (editEnabled) showEditMenuModal(); };
 
+        const manualDlBtn = document.createElement('button');
+        manualDlBtn.id = 'nai-manual-dl-btn';
+        manualDlBtn.innerText = '⬇ 다운로드';
+        manualDlBtn.style.cssText = `background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); padding: 7px 4px; border-radius: 8px; font-weight: 800; font-size: 11px; cursor: pointer; width: 100%; order: 9999;`;
+        manualDlBtn.onclick = () => downloadCleanImage(selectedFormat, manualDlBtn);
+
         toolbar.appendChild(topRow);
         toolbar.appendChild(folderContainer);
         toolbar.appendChild(formatContainer);
         toolbar.appendChild(hr);
         toolbar.appendChild(autoGenSection);
-        toolbar.appendChild(manualDlBtn);
         toolbar.appendChild(upscaleBtn);
         toolbar.appendChild(editBtn);
+        toolbar.appendChild(manualDlBtn);
 
         document.body.appendChild(toolbar);
+        pinDownloadButtonToBottom(toolbar, manualDlBtn);
         makeDraggable(toolbar, dragHandle);
     }
 
