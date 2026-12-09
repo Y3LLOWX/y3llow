@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name       NovelAI EXIF 제거기 및 업스케일러 (파일명 설정 통합 버전)
+// @name       NovelAI EXIF 제거기 및 업스케일러 (다운로드 버튼 항상 맨아래 배치)
 // @namespace    http://tampermonkey.net/
 // @version      17.3
 // @description  NovelAI 이미지 EXIF 제거, 2배 업스케일링, 단일 이미지 편집, 자동 생성 다운로드 및 파일 이름 커스텀 설정(랜덤/순번/접두사 위치변경/무작위/직접입력) 통합
